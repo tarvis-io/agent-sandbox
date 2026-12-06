@@ -8,4 +8,9 @@ RUN apk add --no-cache python3 py3-pip bash git curl ca-certificates \
     && python -m venv /tmp/python-check \
     && /tmp/python-check/bin/python -m pip --version \
     && rm -rf /tmp/python-check
+# Pin the CLI once per image so coding sessions share its read-only layers.
+ARG CODEX_VERSION=0.174.0
+RUN npm install --global "@openai/codex@${CODEX_VERSION}" \
+    && test "$(codex --version)" = "codex-cli ${CODEX_VERSION}" \
+    && npm cache clean --force
 WORKDIR /workspace
